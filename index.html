@@ -12,6 +12,7 @@
     --text: #2b2118;
     --muted: #6b5b4e;
     --accent: #c4571f;
+    --tag-bg: #fbe6d6;
     --card-width: min(400px, 70vw);
     --shift: calc(var(--card-width) * 0.8);   /* how far side cards sit from center */
     --bar-height: 68px;     /* height of the black social bar */
@@ -71,15 +72,36 @@
   .card[data-pos="1"]  { transform: translateX(var(--shift)) scale(.8) rotateY(-25deg); z-index: 2; filter: brightness(.82); cursor: pointer; }
   .card[data-pos="hidden"] { transform: translateX(0) scale(.6); opacity: 0; pointer-events: none; z-index: 1; }
 
-  .card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #eee; }
+  .card img {
+    display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #eee;
+    -webkit-user-drag: none; user-select: none;
+  }
   .card-body { padding: 18px 20px 22px; }
   .card h2 { margin: 0 0 8px; font-size: 1.25rem; }
-  .card p { margin: 0; color: var(--muted); font-size: .98rem; }
+  .card .hook { margin: 0 0 12px; color: var(--muted); font-size: .98rem; }
+  .card .role-label {
+    margin: 0 0 4px;
+    font-size: .8rem; font-weight: bold;
+    letter-spacing: .05em; text-transform: uppercase;
+    color: var(--text);
+  }
+  .card ul.role { margin: 0 0 14px; padding-left: 1.2em; color: var(--muted); font-size: .95rem; }
+  .card ul.role li { margin-bottom: 2px; }
+  .card ul.role li::marker { color: var(--accent); }
+  .tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tags li {
+    background: var(--tag-bg);
+    color: var(--text);
+    font-size: .8rem;
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
   .card a { color: inherit; text-decoration: none; display: block; height: 100%; }
   .card a:hover h2 { color: var(--accent); text-decoration: underline; }
-  .card a:focus-visible, .social-link:focus-visible {
-    outline: 3px solid #fff; outline-offset: -3px;
-  }
+
+  /* Focus rings: dark/accent so they're visible on both white cards and the orange page */
+  .card a:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .social-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
   .arrow {
     flex: 0 0 auto;
@@ -94,7 +116,7 @@
     z-index: 5;
   }
   .arrow:hover { background: var(--accent); color: #fff; }
-  .arrow:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .arrow:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
 
   /* Dots */
   .dots { display: flex; justify-content: center; gap: 10px; margin-top: 4px; }
@@ -104,7 +126,7 @@
     background: rgba(43, 33, 24, .3);
   }
   .dot[aria-current="true"] { background: var(--text); }
-  .dot:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .dot:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
 
   /* ---------- Fixed social bar ---------- */
   .social-bar {
@@ -191,7 +213,7 @@
 
 <header>
   <h1>Brian Weller-Fahy</h1>
-  <p>Gameplay Designer & Programmer</p>
+  <p>Gameplay Designer &amp; Programmer</p>
 </header>
 
 <main>
@@ -202,33 +224,63 @@
 
       <article class="card">
         <a href="https://bwellerfahy.itch.io/dreamfighter">
-          <img src="images/spider.png" alt="A spider from Dreamfighter"
-               onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect width=%22400%22 height=%22300%22 fill=%22%23eee%22/><text x=%22200%22 y=%22155%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 fill=%22%23999%22>Your image here</text></svg>'">
+          <img src="images/spider.png" alt="A spider from Dreamfighter" draggable="false">
           <div class="card-body">
             <h2>[WIP] Dreamfighter<br>(2026-2027)</h2>
-            <p>My first published solo project: A bullet hell game in which you play as a child having nightmares, trying to remember a lesson from your best friend and conquer your fear.</p>
+            <p class="hook">A bullet hell game about a child having nightmares, trying to remember a lesson from their best friend and conquer their fears. My first published personal project, with art by a close friend.</p>
+            <p class="role-label">My role</p>
+            <ul class="role">
+              <li>Designed all gameplay and story</li>
+              <li>Developed all mechanics</li>
+              <li>Composed all music</li>
+            </ul>
+            <ul class="tags" aria-label="Details">
+              <li>Engine: Unity 2D</li>
+              <li>1 dev & 1 artist</li>
+              <li>Personal project</li>
+            </ul>
           </div>
         </a>
       </article>
 
       <article class="card">
         <a href="https://criticalcrouton.itch.io/trashpunk-2077">
-          <img src="images/trashPunk.png" alt="Cover of Trashpunk 2077"
-               onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect width=%22400%22 height=%22300%22 fill=%22%23eee%22/><text x=%22200%22 y=%22155%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 fill=%22%23999%22>Your image here</text></svg>'">
+          <img src="images/trashPunk.png" alt="Cover of Trashpunk 2077" draggable="false">
           <div class="card-body">
             <h2>Trashpunk 2077<br>(2026)</h2>
-            <p>A 2-4 player online game made in Unity 2D for a semester-long course, in which the players are a group of AIs trying to gather resources for repairs and survive the depths of space.</p>
+            <p class="hook">A 2-4 player online game in which the players are a group of AIs gathering resources for repairs and surviving the depths of space, working together but competing to complete the most objectives.</p>
+            <p class="role-label">My role</p>
+            <ul class="role">
+              <li>Developed a portion of the enemies</li>
+              <li>Built health and damage systems</li>
+              <li>Built death and respawn systems</li>
+            </ul>
+            <ul class="tags" aria-label="Details">
+              <li>Engine: Unity 2D</li>
+              <li>Group of 7</li>
+              <li>Semester-long project</li>
+            </ul>
           </div>
         </a>
       </article>
 
       <article class="card">
         <a href="https://jackalopeking.itch.io/the-tragedy-of-count-ratula">
-          <img src="images/countRatula.png" alt="Cover of The Tragedy of Count Ratula"
-               onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect width=%22400%22 height=%22300%22 fill=%22%23eee%22/><text x=%22200%22 y=%22155%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 fill=%22%23999%22>Your image here</text></svg>'">
+          <img src="images/countRatula.png" alt="Cover of The Tragedy of Count Ratula" draggable="false">
           <div class="card-body">
             <h2>The Tragedy of Count Ratula<br>(2025)</h2>
-            <p>A short bullet hell game made in GameMaker for Scream Jam 2025, in which you play as a rat familiar whose witch has fallen off her broomstick and you must ride to safety.</p>
+            <p class="hook">A short bullet hell game in which you play as a rat familiar whose witch has fallen off her broomstick, leaving you to ride to safety while dodging birds and a horrible beast.</p>
+            <p class="role-label">My role</p>
+            <ul class="role">
+              <li>Created bullet patterns</li>
+              <li>Implemented damage systems</li>
+              <li>Assisted the lead programmer as needed</li>
+            </ul>
+            <ul class="tags" aria-label="Details">
+              <li>Engine: GameMaker</li>
+              <li>Group of 3</li>
+              <li>Scream Jam 2025</li>
+            </ul>
           </div>
         </a>
       </article>
@@ -267,12 +319,20 @@
   const n = cards.length;
   let active = 0;
 
+  // Placeholder if an image is missing
+  const PLACEHOLDER = 'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect width=%22400%22 height=%22300%22 fill=%22%23eee%22/><text x=%22200%22 y=%22155%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 fill=%22%23999%22>Your image here</text></svg>';
+  stage.querySelectorAll('.card img').forEach(img => {
+    const fallback = () => { img.onerror = null; img.src = PLACEHOLDER; };
+    img.onerror = fallback;
+    if (img.complete && img.naturalWidth === 0) fallback();
+  });
+
   // Build one dot per card
   const dots = cards.map((card, i) => {
     const b = document.createElement('button');
     b.className = 'dot';
     b.type = 'button';
-    b.setAttribute('aria-label', 'Show ' + card.querySelector('h2').textContent);
+    b.setAttribute('aria-label', 'Show ' + card.querySelector('h2').textContent.replace(/(\S)\(/, '$1 ('));
     b.addEventListener('click', () => goTo(i));
     dotsBox.appendChild(b);
     return b;
@@ -307,22 +367,33 @@
     });
   });
 
-  // Keyboard: left/right arrow keys
+  // Keyboard: left/right arrow keys (ignored while typing or with modifier keys)
   document.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const t = e.target;
+    if (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
     if (e.key === 'ArrowLeft') prev();
     if (e.key === 'ArrowRight') next();
   });
 
-  // Touch swipe
+  // Swipe / drag: a swipe changes cards and must not also follow the card's link
   let startX = null;
-  stage.addEventListener('pointerdown', e => { startX = e.clientX; });
+  let swiped = false;
+  stage.addEventListener('pointerdown', e => { startX = e.clientX; swiped = false; });
   stage.addEventListener('pointerup', e => {
     if (startX === null) return;
     const dx = e.clientX - startX;
     startX = null;
-    if (Math.abs(dx) > 50) { dx < 0 ? next() : prev(); }
+    if (Math.abs(dx) > 50) {
+      swiped = true;
+      dx < 0 ? next() : prev();
+    }
   });
   stage.addEventListener('pointercancel', () => { startX = null; });
+  // Capture phase so it runs before the link and the side-card handlers
+  stage.addEventListener('click', e => {
+    if (swiped) { e.preventDefault(); e.stopPropagation(); swiped = false; }
+  }, true);
 
   render();
 </script>
