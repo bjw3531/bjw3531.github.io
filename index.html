@@ -131,6 +131,34 @@
   }
   .social-link:hover { background: var(--bg); color: var(--text); }
 
+  .about {
+    max-width: 720px;
+    margin: 40px auto 0;
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    background: var(--card);
+    border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(90, 40, 10, .18);
+  }
+  .about-text h2 { margin: 0 0 8px; font-size: 1.25rem; }
+  .about-text p {
+    margin: 0 0 10px;
+    color: var(--muted);
+    font-size: .98rem;
+  }
+  .about-text p:last-child { margin-bottom: 0; }
+  .about-text a { color: var(--text); font-weight: bold; text-decoration: underline; }
+  .about-text a:hover { color: var(--accent); }
+  .avatar {
+    flex: 0 0 auto;
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 4px 12px rgba(90, 40, 10, .25);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .card { transition: none; }
   }
@@ -139,6 +167,8 @@
   @media (max-width: 700px) {
     .carousel { gap: 4px; }
     .arrow { width: 36px; height: 36px; font-size: 1.5rem; }
+
+    .about { flex-direction: column; text-align: center; padding: 20px; }
 
     .social-bar { padding-left: 10px; padding-right: 10px; }
     .social-list { gap: 8px; }
@@ -199,6 +229,15 @@
   </div>
 
   <div class="dots" id="dots" role="group" aria-label="Choose a project"></div>
+
+  <section class="about" aria-labelledby="about-title">
+    <img class="avatar" src="images/me.jpg" alt="Photo of Brian Weller-Fahy">
+    <div class="about-text">
+      <h2 id="about-title">About Me</h2>
+      <p>I'm a gameplay designer and programmer who specializes in tight controls, readable visuals, pattern-driven gameplay, and difficulty balancing. I'm also comfortable stepping outside of code when a project needs it: I love worldbuilding, and while I'm not a trained artist, I can put together simple pixel art when necessary. I'm currently looking for programming or design internships.</p>
+      <p><a href="content/resume.pdf" target="_blank" rel="noopener">Download my resume (PDF)</a></p>
+    </div>
+  </section>
 </main>
 
 <!-- ========== SOCIAL BAR (always visible at the bottom) ========== -->
@@ -207,7 +246,6 @@
     <li><a class="social-link" href="https://github.com/bjw3531">GitHub</a></li>
     <li><a class="social-link" href="https://linkedin.com/in/brian-weller-fahy">LinkedIn</a></li>
     <li><a class="social-link" href="mailto:brian.wellerfahy@gmail.com">Email</a></li>
-    <li><a class="social-link" href="content/resume.pdf" target="_blank" rel="noopener">Resume</a></li>
     <!-- Add more <li> lines here -->
   </ul>
 </nav>
