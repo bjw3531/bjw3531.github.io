@@ -164,6 +164,16 @@
   }
 
   /* ---------- Mobile ---------- */
+  @media (max-width: 800px) {
+    :root { --card-width: min(400px, calc(100vw - 120px)); }
+
+    .card[data-pos="-1"],
+    .card[data-pos="1"] {
+      transform: translateX(0) scale(.6);
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
   @media (max-width: 700px) {
     .carousel { gap: 4px; }
     .arrow { width: 36px; height: 36px; font-size: 1.5rem; }
@@ -195,8 +205,8 @@
           <img src="images/spider.png" alt="A spider from Dreamfighter"
                onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect width=%22400%22 height=%22300%22 fill=%22%23eee%22/><text x=%22200%22 y=%22155%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 fill=%22%23999%22>Your image here</text></svg>'">
           <div class="card-body">
-            <h2>Dreamfighter (WIP)</h2>
-            <p>My first published solo project: A bullet hell game in which you play as a child having a nightmare about spiders, trying to remember a lesson from your best friend and conquer your fear.</p>
+            <h2>[WIP] Dreamfighter<br>(2026-2027)</h2>
+            <p>My first published solo project: A bullet hell game in which you play as a child having nightmares, trying to remember a lesson from your best friend and conquer your fear.</p>
           </div>
         </a>
       </article>
@@ -206,8 +216,8 @@
           <img src="images/trashPunk.png" alt="Cover of Trashpunk 2077"
                onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect width=%22400%22 height=%22300%22 fill=%22%23eee%22/><text x=%22200%22 y=%22155%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 fill=%22%23999%22>Your image here</text></svg>'">
           <div class="card-body">
-            <h2>Trashpunk 2077</h2>
-            <p>A 2-4 player online game made in Unity 2D, in which the players are a group of AIs trying to gather resources for repairs and survive the depths of space.</p>
+            <h2>Trashpunk 2077<br>(2026)</h2>
+            <p>A 2-4 player online game made in Unity 2D for a semester-long course, in which the players are a group of AIs trying to gather resources for repairs and survive the depths of space.</p>
           </div>
         </a>
       </article>
@@ -217,8 +227,8 @@
           <img src="images/countRatula.png" alt="Cover of The Tragedy of Count Ratula"
                onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect width=%22400%22 height=%22300%22 fill=%22%23eee%22/><text x=%22200%22 y=%22155%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 fill=%22%23999%22>Your image here</text></svg>'">
           <div class="card-body">
-            <h2>The Tragedy of Count Ratula</h2>
-            <p>A short bullet hell game made in GameMaker, in which you play as a rat familiar whose witch has fallen off her broomstick and you must ride to safety.</p>
+            <h2>The Tragedy of Count Ratula<br>(2025)</h2>
+            <p>A short bullet hell game made in GameMaker for Scream Jam 2025, in which you play as a rat familiar whose witch has fallen off her broomstick and you must ride to safety.</p>
           </div>
         </a>
       </article>
