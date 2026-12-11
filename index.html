@@ -12,8 +12,8 @@
     --text: #2b2118;
     --muted: #6b5b4e;
     --accent: #c4571f;
-    --card-width: 400px;
-    --gap: 24px;
+    --card-width: min(400px, 70vw);
+    --shift: calc(var(--card-width) * 0.8);   /* how far side cards sit from center */
     --bar-height: 68px;     /* height of the black social bar */
   }
 
@@ -32,35 +32,79 @@
   header h1 { margin: 0 0 6px; font-size: clamp(2rem, 5vw, 3rem); }
   header p { margin: 0; color: var(--muted); }
 
-  /* Extra bottom padding so the fixed bar never covers the last card */
-  main { padding: 0 20px calc(var(--bar-height) + 48px + env(safe-area-inset-bottom, 0px)); }
+  /* Extra bottom padding so the fixed bar never covers the carousel */
+  main { padding: 0 12px calc(var(--bar-height) + 48px + env(safe-area-inset-bottom, 0px)); }
 
-  /* ---------- Project cards ---------- */
-  /* Desktop: one row that scrolls sideways. Mobile: stacked, scroll down. */
-  .cards {
+  /* ---------- Rotating carousel ---------- */
+  .carousel {
+    max-width: 1160px;
+    margin: 0 auto;
     display: flex;
-    gap: var(--gap);
-    overflow-x: auto;
-    padding: 8px 4px 24px;
-    scroll-snap-type: x proximity;
+    align-items: center;
+    gap: 8px;
   }
+
+  .stage {
+    flex: 1;
+    min-width: 0;
+    display: grid;            /* every card sits in the same cell; the tallest sets the height */
+    justify-items: center;
+    padding: 24px 0 32px;
+    overflow: hidden;
+    perspective: 1200px;
+    touch-action: pan-y;      /* vertical scroll still works; horizontal swipes are ours */
+  }
+
   .card {
-    flex: 0 0 var(--card-width);
+    grid-area: 1 / 1;
+    width: var(--card-width);
     background: var(--card);
     border-radius: 14px;
     overflow: hidden;
     box-shadow: 0 6px 18px rgba(90, 40, 10, .18);
-    scroll-snap-align: start;
+    transition: transform .5s ease, opacity .5s ease, filter .5s ease;
+    will-change: transform;
   }
+  /* position: -1 = left, 0 = front, 1 = right, anything else = hidden behind */
+  .card[data-pos="0"]  { transform: translateX(0) scale(1); z-index: 3; }
+  .card[data-pos="-1"] { transform: translateX(calc(var(--shift) * -1)) scale(.8) rotateY(25deg);  z-index: 2; filter: brightness(.82); cursor: pointer; }
+  .card[data-pos="1"]  { transform: translateX(var(--shift)) scale(.8) rotateY(-25deg); z-index: 2; filter: brightness(.82); cursor: pointer; }
+  .card[data-pos="hidden"] { transform: translateX(0) scale(.6); opacity: 0; pointer-events: none; z-index: 1; }
+
   .card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #eee; }
   .card-body { padding: 18px 20px 22px; }
   .card h2 { margin: 0 0 8px; font-size: 1.25rem; }
   .card p { margin: 0; color: var(--muted); font-size: .98rem; }
-  .card a { color: inherit; text-decoration: none; display: block; }
+  .card a { color: inherit; text-decoration: none; display: block; height: 100%; }
   .card a:hover h2 { color: var(--accent); text-decoration: underline; }
   .card a:focus-visible, .social-link:focus-visible {
-    outline: 3px solid #fff; outline-offset: 3px;
+    outline: 3px solid #fff; outline-offset: -3px;
   }
+
+  .arrow {
+    flex: 0 0 auto;
+    width: 44px; height: 44px;
+    border: 0; border-radius: 50%;
+    background: var(--card);
+    color: var(--text);
+    font-size: 1.8rem; line-height: 1;
+    padding: 0 0 4px;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(90, 40, 10, .25);
+    z-index: 5;
+  }
+  .arrow:hover { background: var(--accent); color: #fff; }
+  .arrow:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+  /* Dots */
+  .dots { display: flex; justify-content: center; gap: 10px; margin-top: 4px; }
+  .dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    border: 0; padding: 0; cursor: pointer;
+    background: rgba(43, 33, 24, .3);
+  }
+  .dot[aria-current="true"] { background: var(--text); }
+  .dot:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
   /* ---------- Fixed social bar ---------- */
   .social-bar {
@@ -87,15 +131,14 @@
   }
   .social-link:hover { background: var(--bg); color: var(--text); }
 
-  /* ---------- Mobile: stack the cards vertically ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    .card { transition: none; }
+  }
+
+  /* ---------- Mobile ---------- */
   @media (max-width: 700px) {
-    .cards {
-      flex-direction: column;
-      overflow-x: visible;
-      align-items: stretch;
-      padding: 8px 0 24px;
-    }
-    .card { flex: 0 0 auto; width: 100%; max-width: 480px; margin: 0 auto; }
+    .carousel { gap: 4px; }
+    .arrow { width: 36px; height: 36px; font-size: 1.5rem; }
 
     .social-bar { padding-left: 10px; padding-right: 10px; }
     .social-list { gap: 8px; }
@@ -112,42 +155,61 @@
 </header>
 
 <main>
-  <div class="cards">
+  <div class="carousel" role="region" aria-roledescription="carousel" aria-label="Projects">
+    <button class="arrow" id="prev" aria-label="Previous project">&#8249;</button>
 
-    <article class="card">
-      <a href="https://bwellerfahy.itch.io/dreamfighter">
-        <img src="images/spider.png" alt="A spider from Dreamfighter"
-             onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect width=%22400%22 height=%22300%22 fill=%22%23eee%22/><text x=%22200%22 y=%22155%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 fill=%22%23999%22>Your image here</text></svg>'">
-        <div class="card-body">
-          <h2>Dreamfighter (WIP)</h2>
-          <p>My first published solo project: A bullet hell game in which you play as a child having a nightmare about spiders, trying to remember a lesson from your best friend and conquer your fear.</p>
-        </div>
-      </a>
-    </article>
+    <div class="stage" id="stage">
 
-    <article class="card">
-      <a href="https://criticalcrouton.itch.io/trashpunk-2077">
-        <img src="images/trashPunk.png" alt="Cover of Trashpunk 2077"
-             onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect width=%22400%22 height=%22300%22 fill=%22%23eee%22/><text x=%22200%22 y=%22155%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 fill=%22%23999%22>Your image here</text></svg>'">
-        <div class="card-body">
-          <h2>Trashpunk 2077</h2>
-          <p>A 2-4 player online game made in Unity 2D, in which the players are a group of AIs trying to gather resources for repairs and survive the depths of space.</p>
-        </div>
-      </a>
-    </article>
+      <article class="card">
+        <a href="https://bwellerfahy.itch.io/dreamfighter">
+          <img src="images/spider.png" alt="A spider from Dreamfighter"
+               onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect width=%22400%22 height=%22300%22 fill=%22%23eee%22/><text x=%22200%22 y=%22155%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 fill=%22%23999%22>Your image here</text></svg>'">
+          <div class="card-body">
+            <h2>Dreamfighter (WIP)</h2>
+            <p>My first published solo project: A bullet hell game in which you play as a child having a nightmare about spiders, trying to remember a lesson from your best friend and conquer your fear.</p>
+          </div>
+        </a>
+      </article>
 
-    <article class="card">
-      <a href="https://jackalopeking.itch.io/the-tragedy-of-count-ratula">
-        <img src="images/countRatula.png" alt="Cover of The Tragedy of Count Ratula"
-             onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect width=%22400%22 height=%22300%22 fill=%22%23eee%22/><text x=%22200%22 y=%22155%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 fill=%22%23999%22>Your image here</text></svg>'">
-        <div class="card-body">
-          <h2>The Tragedy of Count Ratula</h2>
-          <p>A short bullet hell game made in GameMaker, in which you play as a rat familiar whose witch has fallen off her broomstick and you must ride to safety.</p>
-        </div>
-      </a>
-    </article>
+      <article class="card">
+        <a href="https://criticalcrouton.itch.io/trashpunk-2077">
+          <img src="images/trashPunk.png" alt="Cover of Trashpunk 2077"
+               onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect width=%22400%22 height=%22300%22 fill=%22%23eee%22/><text x=%22200%22 y=%22155%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 fill=%22%23999%22>Your image here</text></svg>'">
+          <div class="card-body">
+            <h2>Trashpunk 2077</h2>
+            <p>A 2-4 player online game made in Unity 2D, in which the players are a group of AIs trying to gather resources for repairs and survive the depths of space.</p>
+          </div>
+        </a>
+      </article>
 
+      <article class="card">
+        <a href="https://jackalopeking.itch.io/the-tragedy-of-count-ratula">
+          <img src="images/countRatula.png" alt="Cover of The Tragedy of Count Ratula"
+               onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect width=%22400%22 height=%22300%22 fill=%22%23eee%22/><text x=%22200%22 y=%22155%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 fill=%22%23999%22>Your image here</text></svg>'">
+          <div class="card-body">
+            <h2>The Tragedy of Count Ratula</h2>
+            <p>A short bullet hell game made in GameMaker, in which you play as a rat familiar whose witch has fallen off her broomstick and you must ride to safety.</p>
+          </div>
+        </a>
+      </article>
+
+      <article class="card">
+        <a href="https://jackalopeking.itch.io/the-tragedy-of-count-ratula">
+          <img src="images/countRatula.png" alt="Cover of The Tragedy of Count Ratula"
+               onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect width=%22400%22 height=%22300%22 fill=%22%23eee%22/><text x=%22200%22 y=%22155%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 fill=%22%23999%22>Your image here</text></svg>'">
+          <div class="card-body">
+            <h2>The Tragedy of Count Ratula</h2>
+            <p>A short bullet hell game made in GameMaker, in which you play as a rat familiar whose witch has fallen off her broomstick and you must ride to safety.</p>
+          </div>
+        </a>
+      </article>
+
+    </div>
+
+    <button class="arrow" id="next" aria-label="Next project">&#8250;</button>
   </div>
+
+  <div class="dots" id="dots" role="group" aria-label="Choose a project"></div>
 </main>
 
 <!-- ========== SOCIAL BAR (always visible at the bottom) ========== -->
@@ -160,6 +222,73 @@
     <!-- Add more <li> lines here -->
   </ul>
 </nav>
+
+<script>
+  const stage = document.getElementById('stage');
+  const cards = Array.from(stage.querySelectorAll('.card'));
+  const dotsBox = document.getElementById('dots');
+  const n = cards.length;
+  let active = 0;
+
+  // Build one dot per card
+  const dots = cards.map((card, i) => {
+    const b = document.createElement('button');
+    b.className = 'dot';
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Show ' + card.querySelector('h2').textContent);
+    b.addEventListener('click', () => goTo(i));
+    dotsBox.appendChild(b);
+    return b;
+  });
+
+  function render() {
+    cards.forEach((card, i) => {
+      // Shortest signed distance from the active card, wrapping around
+      let d = ((i - active) % n + n) % n;
+      if (d > n / 2) d -= n;
+      const pos = (d === 0 || d === -1 || d === 1) ? String(d) : 'hidden';
+      card.dataset.pos = pos;
+
+      const link = card.querySelector('a');
+      link.tabIndex = pos === '0' ? 0 : -1;
+      card.setAttribute('aria-hidden', pos === '0' ? 'false' : 'true');
+    });
+    dots.forEach((d, i) => d.setAttribute('aria-current', i === active ? 'true' : 'false'));
+  }
+
+  function goTo(i) { active = ((i % n) + n) % n; render(); }
+  const prev = () => goTo(active - 1);
+  const next = () => goTo(active + 1);
+
+  document.getElementById('prev').addEventListener('click', prev);
+  document.getElementById('next').addEventListener('click', next);
+
+  // Clicking a side card brings it to the front instead of opening its link
+  cards.forEach((card, i) => {
+    card.addEventListener('click', e => {
+      if (card.dataset.pos !== '0') { e.preventDefault(); goTo(i); }
+    });
+  });
+
+  // Keyboard: left/right arrow keys
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') prev();
+    if (e.key === 'ArrowRight') next();
+  });
+
+  // Touch swipe
+  let startX = null;
+  stage.addEventListener('pointerdown', e => { startX = e.clientX; });
+  stage.addEventListener('pointerup', e => {
+    if (startX === null) return;
+    const dx = e.clientX - startX;
+    startX = null;
+    if (Math.abs(dx) > 50) { dx < 0 ? next() : prev(); }
+  });
+  stage.addEventListener('pointercancel', () => { startX = null; });
+
+  render();
+</script>
 
 </body>
 </html>
