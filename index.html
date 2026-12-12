@@ -63,14 +63,14 @@
     border-radius: 14px;
     overflow: hidden;
     box-shadow: 0 6px 18px rgba(90, 40, 10, .18);
-    transition: transform .5s ease, opacity .5s ease, filter .5s ease;
     will-change: transform;
+    transition: transform .5s ease, opacity .5s ease, filter .5s ease, z-index .5s ease;
   }
-  /* position: -1 = left, 0 = front, 1 = right, anything else = hidden behind */
-  .card[data-pos="0"]  { transform: translateX(0) scale(1); z-index: 3; }
-  .card[data-pos="-1"] { transform: translateX(calc(var(--shift) * -1)) scale(.8) rotateY(25deg);  z-index: 2; filter: brightness(.82); cursor: pointer; }
-  .card[data-pos="1"]  { transform: translateX(var(--shift)) scale(.8) rotateY(-25deg); z-index: 2; filter: brightness(.82); cursor: pointer; }
-  .card[data-pos="hidden"] { transform: translateX(0) scale(.6); opacity: 0; pointer-events: none; z-index: 1; }
+
+  .card[data-pos="0"]      { transform: translateX(0) scale(1); z-index: 30; }
+  .card[data-pos="-1"]     { transform: translateX(calc(var(--shift) * -1)) scale(.8) rotateY(25deg); z-index: 20; filter: brightness(.82); cursor: pointer; }
+  .card[data-pos="1"]      { transform: translateX(var(--shift)) scale(.8) rotateY(-25deg); z-index: 20; filter: brightness(.82); cursor: pointer; }
+  .card[data-pos="hidden"] { transform: translateX(0) scale(.6); opacity: 0; pointer-events: none; z-index: 10; }
 
   .card img {
     display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #eee;
