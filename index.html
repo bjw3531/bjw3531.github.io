@@ -132,7 +132,7 @@
   .social-bar {
     position: fixed;
     left: 0; right: 0; bottom: 0;
-    z-index: 10;
+    z-index: 100;
     background: #000;
     padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
   }
@@ -148,10 +148,32 @@
     text-decoration: none;
     text-align: center;
     padding: 9px 22px;
+    font: inherit;          /* buttons don't inherit the font by default */
     font-size: .95rem;
+    border: 0;
     border-radius: 999px;
+    cursor: pointer;
   }
   .social-link:hover { background: var(--bg); color: var(--text); }
+
+  /* Small message that floats above the bar so the buttons never change size */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--bar-height) + 12px + env(safe-area-inset-bottom, 0px));
+    transform: translate(-50%, 8px);
+    z-index: 110;
+    max-width: calc(100vw - 32px);
+    padding: 8px 16px;
+    background: #000;
+    color: #fff;
+    font-size: .9rem;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
   .about {
     max-width: 720px;
@@ -205,7 +227,7 @@
     .social-bar { padding-left: 10px; padding-right: 10px; }
     .social-list { gap: 8px; }
     .social-list li { flex: 1 1 0; max-width: 140px; }
-    .social-link { padding: 9px 8px; font-size: .9rem; }
+    .social-link { width: 100%; padding: 9px 8px; font-size: .9rem; }
   }
 </style>
 </head>
@@ -236,7 +258,7 @@
             </ul>
             <ul class="tags" aria-label="Details">
               <li>Engine: Unity 2D</li>
-              <li>1 dev & 1 artist</li>
+              <li>1 dev &amp; 1 artist</li>
               <li>Personal project</li>
             </ul>
           </div>
@@ -307,10 +329,12 @@
   <ul class="social-list">
     <li><a class="social-link" href="https://github.com/bjw3531" target="_blank" rel="noopener">GitHub</a></li>
     <li><a class="social-link" href="https://linkedin.com/in/brian-weller-fahy" target="_blank" rel="noopener">LinkedIn</a></li>
-    <li><a class="social-link" href="mailto:brian.wellerfahy@gmail.com" target="_blank" rel="noopener">Email</a></li>
+    <li><button class="social-link" id="copy-email" type="button" data-email="brian.wellerfahy@gmail.com">Email</button></li>
     <!-- Add more <li> lines here -->
   </ul>
 </nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
   const stage = document.getElementById('stage');
@@ -394,6 +418,37 @@
   stage.addEventListener('click', e => {
     if (swiped) { e.preventDefault(); e.stopPropagation(); swiped = false; }
   }, true);
+
+  // Email button: always copies the address, never opens a mail app
+  const emailBtn = document.getElementById('copy-email');
+  const toast = document.getElementById('toast');
+  let emailTimer;
+  emailBtn.addEventListener('click', async () => {
+    const email = emailBtn.dataset.email;
+    let ok = false;
+
+    try {
+      await navigator.clipboard.writeText(email);
+      ok = true;
+    } catch {
+      // Fallback for older browsers or non-secure contexts
+      const ta = document.createElement('textarea');
+      ta.value = email;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand('copy'); } catch {}
+      ta.remove();
+    }
+
+    // If both methods fail, show the address so it can be copied by hand
+    toast.textContent = ok ? 'Email address copied!' : email;
+    toast.classList.add('show');
+    clearTimeout(emailTimer);
+    emailTimer = setTimeout(() => toast.classList.remove('show'), ok ? 1800 : 4000);
+  });
 
   render();
 </script>
